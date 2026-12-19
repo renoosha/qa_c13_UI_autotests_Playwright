@@ -1,34 +1,27 @@
 from playwright.sync_api import expect
+from helpers.order_form import OrderFormHelper
 
 
 def test_successful_order(page):
-    '''
-    TODO:
-    1. Открыть форму заказа
-    2. Заполнить все поля корректно
-    3. Отправить заказ
-    4. Проверить сообщение об успехе
-    '''
-    pass
+
+    """Позитивный сценарий: все поля заполнены корректно — заказ оформлен."""
+
+    helper = OrderFormHelper(page)
+    helper.place_successful_order()
+    expect(page.get_by_text("Заказ оформлен")).to_be_visible()
 
 
 def test_empty_required_field(page):
-    '''
-    TODO:
-    1. Открыть форму заказа
-    2. Оставить обязательное поле пустым
-    3. Отправить форму
-    4. Проверить ошибку валидации
-    '''
-    pass
+    """Негативный сценарий: обязательное поле «Имя» пустое — ошибка валидации."""
+
+    helper = OrderFormHelper(page)
+    helper.submit_with_empty_name()
+    expect(page.get_by_text("Введите корректное имя")).to_be_visible()
 
 
 def test_invalid_phone_format(page):
-    '''
-    TODO:
-    1. Открыть форму заказа
-    2. Ввести телефон в неверном формате
-    3. Отправить форму
-    4. Проверить ошибку валидации
-    '''
-    pass
+    """Негативный сценарий: телефон в неверном формате — ошибка валидации."""
+
+    helper = OrderFormHelper(page)
+    helper.submit_with_invalid_phone()
+    expect(page.get_by_text("Введите корректный номер")).to_be_visible()

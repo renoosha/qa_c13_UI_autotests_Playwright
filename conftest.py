@@ -1,7 +1,13 @@
 import os
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import Page, sync_playwright
 
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as p:
+        browser = p.firefox.launch(headless=True) 
+        yield browser
+        browser.close()
 
 @pytest.fixture
 def page(browser, request):
@@ -9,9 +15,9 @@ def page(browser, request):
 
     yield page
 
-    # TODO: если тест завершился с ошибкой, сохранить скриншот
-    # Подсказка: используйте request.node.rep_call.failed
-    # Скриншоты сохраняйте в папку screenshots/
+    if request.node.rep_call.failed:
+        os.makedirs("screenshots", exist_ok=True)
+        page.screenshot(path=f"screenshots/{request.node.name}.png")
 
     page.close()
 
